@@ -78,7 +78,7 @@ export default async function ProfilePage() {
       </section>
 
       <p className="mt-10 text-center text-sm text-muted">
-        Starter exercise pictures: Exercise data by <a href="https://repdb.co" target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-ink">RepDB</a>.
+        Starter exercise pictures: Exercise data by <a href="https://repdb.co" target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-ink">RepDB (repdb.co)</a>.
         This app gives general information, not medical advice.
       </p>
     </div>
