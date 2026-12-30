@@ -10,6 +10,7 @@ export type SyncChange =
   | { type: "set"; exerciseId: string; setNumber: number; weight_kg: number | null; reps: number | null; duration_seconds: number | null }
   | { type: "unset"; exerciseId: string; setNumber: number }
   | { type: "status"; exerciseId: string; status: "pending" | "skipped" }
+  | { type: "exercise"; exerciseId: string; choiceId: string }
   | { type: "note"; exerciseId: string | null; body: string };
 
 export type SyncState = "saved" | "saving" | "offline";
@@ -32,6 +33,8 @@ async function send(change: SyncChange, sessionId: string, userId: string) {
       return db.from("completed_sets").delete().eq("session_exercise_id", change.exerciseId).eq("set_number", change.setNumber);
     case "status":
       return db.from("session_exercises").update({ status: change.status }).eq("id", change.exerciseId);
+    case "exercise":
+      return db.from("session_exercises").update({ exercise_id: change.choiceId }).eq("id", change.exerciseId);
     case "note":
       if (change.body) {
         return db.from("workout_notes").upsert(

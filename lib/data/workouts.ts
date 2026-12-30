@@ -104,6 +104,9 @@ export async function getTotals() {
   );
 }
 
+const GUIDE_FIELDS = `slug, name, muscle_group, equipment, starting_position, instructions, breathing, common_mistakes,
+  exercise_images(id, storage_path, position, sort_order, alt_text)` as const;
+
 /** Everything about one of the caller's own sessions, active or finished. */
 export async function getSession(id: string) {
   const supabase = await createClient();
@@ -114,8 +117,7 @@ export async function getSession(id: string) {
        scheduled_workouts(notes),
        workout_notes(session_exercise_id, body),
        session_exercises(id, exercise_id, sort_order, target_sets, target_reps, target_duration_seconds, rest_seconds, status,
-         exercises(slug, name, muscle_group, equipment, starting_position, instructions, breathing, common_mistakes,
-           exercise_images(id, storage_path, position, sort_order, alt_text)),
+         exercises(${GUIDE_FIELDS}),
          completed_sets(set_number, weight_kg, reps, duration_seconds))`,
     )
     .eq("id", id)
@@ -134,6 +136,20 @@ export async function getSession(id: string) {
 }
 export type SessionDetails = NonNullable<Awaited<ReturnType<typeof getSession>>>;
 export type SessionExercise = SessionDetails["session_exercises"][number];
+
+/** The kinds of cardio a member can pick from during a workout. */
+export async function getCardioChoices() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("exercises")
+    .select(`id, ${GUIDE_FIELDS}`)
+    .eq("muscle_group", "cardio")
+    .eq("is_archived", false)
+    .order("name");
+  if (error) throw error;
+  return data;
+}
+export type CardioChoice = Awaited<ReturnType<typeof getCardioChoices>>[number];
 
 /** The caller's recorded sets for some exercises, newest session first. */
 export async function getSetHistory(exerciseIds: string[], today: string, exceptSession?: string) {

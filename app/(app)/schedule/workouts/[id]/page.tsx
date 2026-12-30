@@ -15,6 +15,7 @@ import { formatDate } from "@/lib/dates";
 import { formatTarget } from "@/lib/format-set";
 import { formatSeconds, plural } from "@/lib/utils";
 import { estimateMinutes, statusOf } from "@/lib/workout-logic";
+import { isCardioBlock } from "@/lib/workout-player";
 
 export const metadata: Metadata = { title: "Workout" };
 
@@ -72,7 +73,7 @@ export default async function WorkoutPage({ params }: PageProps<"/schedule/worko
                 <ExerciseImage compact src={e.thumbnail} alt="" className="size-16 rounded-xl" />
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{e.name}</span>
-                  <span className="block text-sm text-muted">{MUSCLE_LABELS[e.muscle_group]} · {e.equipment}</span>
+                  <span className="block text-sm text-muted">{MUSCLE_LABELS[e.muscle_group]} · {isCardioBlock(e.muscle_group, e.duration_seconds) ? "or any other cardio you like" : e.equipment}</span>
                 </span>
                 <span className="text-right text-sm">
                   <span className="block font-semibold">{formatTarget(e.sets, e.reps, e.duration_seconds)}</span>

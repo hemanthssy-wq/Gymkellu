@@ -2,7 +2,8 @@ import type { ExerciseSummary, WorkoutCategory } from "@/types";
 import type { DayDraft } from "./workout-draft";
 import { draftExercise } from "./workout-draft";
 
-type TemplateDay = { day: number; category: WorkoutCategory; title: string; slugs: string[] };
+/** `cardioMinutes` ends the day with cardio. Everyone picks their own kind when they train. */
+type TemplateDay = { day: number; category: WorkoutCategory; title: string; slugs: string[]; cardioMinutes?: number };
 export type PlanTemplate = { id: string; name: string; description: string; days: TemplateDay[] };
 
 const PUSH = ["barbell-bench-press", "seated-dumbbell-shoulder-press", "incline-dumbbell-press", "dumbbell-lateral-raise", "triceps-pushdown"];
@@ -12,15 +13,15 @@ const CORE_CARDIO = ["incline-treadmill-walk", "plank", "bicycle-crunch", "dead-
 
 export const PLAN_TEMPLATES: PlanTemplate[] = [
   {
-    id: "ppl", name: "Push, pull, legs", description: "4 days a week, for people who know the main lifts",
+    id: "ppl", name: "Push, pull, legs", description: "6 days a week, each with 20 minutes of any cardio",
     days: [
-      { day: 0, category: "push", title: "Push Day", slugs: PUSH },
-      { day: 1, category: "pull", title: "Pull Day", slugs: PULL },
-      { day: 2, category: "rest", title: "Rest Day", slugs: [] },
-      { day: 3, category: "legs", title: "Leg Day", slugs: LEGS },
-      { day: 4, category: "core", title: "Core and Cardio", slugs: CORE_CARDIO },
-      { day: 5, category: "rest", title: "Rest Day", slugs: [] },
-      { day: 6, category: "rest", title: "Rest Day", slugs: [] },
+      { day: 0, category: "push", title: "Push Day", slugs: PUSH, cardioMinutes: 20 },
+      { day: 1, category: "pull", title: "Pull Day", slugs: PULL, cardioMinutes: 20 },
+      { day: 2, category: "legs", title: "Leg Day", slugs: LEGS, cardioMinutes: 20 },
+      { day: 3, category: "rest", title: "Rest Day", slugs: [] },
+      { day: 4, category: "push", title: "Push Day", slugs: PUSH, cardioMinutes: 20 },
+      { day: 5, category: "pull", title: "Pull Day", slugs: PULL, cardioMinutes: 20 },
+      { day: 6, category: "legs", title: "Leg Day", slugs: LEGS, cardioMinutes: 20 },
     ],
   },
   {
@@ -52,13 +53,20 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
 /** Fills in a template with the library's usual sets and reps. Hidden exercises are skipped. */
 export function applyTemplate(template: PlanTemplate, exercises: ExerciseSummary[]): (DayDraft | null)[] {
   const bySlug = new Map(exercises.map((e) => [e.slug, e]));
+  // Only a starting point, so any cardio will do if the admin has hidden the usual one.
+  const cardio = bySlug.get("incline-treadmill-walk") ?? exercises.find((e) => e.muscle_group === "cardio");
   return Array.from({ length: 7 }, (_, day) => {
     const found = template.days.find((d) => d.day === day);
     if (!found) return null;
     return {
       category: found.category,
       title: found.title,
-      exercises: found.slugs.flatMap((slug) => (bySlug.has(slug) ? [draftExercise(bySlug.get(slug)!)] : [])),
+      exercises: [
+        ...found.slugs.flatMap((slug) => (bySlug.has(slug) ? [draftExercise(bySlug.get(slug)!)] : [])),
+        ...(found.cardioMinutes && cardio
+          ? [{ ...draftExercise(cardio), sets: 1, reps: null, duration_seconds: found.cardioMinutes * 60, rest_seconds: 0 }]
+          : []),
+      ],
     };
   });
 }

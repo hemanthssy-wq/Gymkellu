@@ -46,8 +46,8 @@ describe("toChange", () => {
 describe("applyUnsent and progress", () => {
   it("puts unsent sets back and leaves skipped exercises out of the total", () => {
     const start = [
-      { id: "e1", skipped: false, note: "", rows: [row("", "10"), row("", "10")] },
-      { id: "e2", skipped: true, note: "", rows: [row("", "10")] },
+      { id: "e1", exerciseId: "x1", skipped: false, note: "", rows: [row("", "10"), row("", "10")] },
+      { id: "e2", exerciseId: "x2", skipped: true, note: "", rows: [row("", "10")] },
     ];
     const next = applyUnsent(start, [lift, lift], [
       { type: "set", exerciseId: "e1", setNumber: 1, weight_kg: 40, reps: 9, duration_seconds: null },

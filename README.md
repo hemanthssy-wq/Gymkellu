@@ -195,7 +195,7 @@ The link works once, for about an hour. If it expires, click **New sign-in link*
 
 ## Using the app
 
-- **Make a plan:** Schedule, then **New plan**. Pick everyone or one person, start from a template or from scratch, and choose how many weeks to add.
+- **Make a plan:** Schedule, then **New plan**. Pick everyone or one person, start from a template or from scratch, and choose how many weeks to add. The push, pull, legs template ends each training day with 20 minutes of cardio, and everyone picks the kind they did during the workout. Cardio exercises you add to the library show up in that list too.
 - **Personal and shared on the same day:** the personal workout replaces the shared one for that person.
 - **Streak:** the number of planned workouts you finished in a row. Rest days don't break it.
 - **Privacy:** friends see which workouts you finished and their totals, such as time and number of sets. The weight and reps of each set and your notes are visible only to you.
