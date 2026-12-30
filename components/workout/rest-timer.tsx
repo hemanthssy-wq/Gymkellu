@@ -27,10 +27,10 @@ export function RestTimer({ initial }: { initial: number }) {
           ? <Button variant="secondary" size="lg" onClick={timer.stop}><X aria-hidden /> Stop</Button>
           : <Button size="lg" onClick={() => { setFinished(false); timer.start(seconds); }}>Start</Button>}
       </div>
-      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Rest length">
+      <div className="mt-4 grid grid-cols-3 gap-2" role="group" aria-label="Rest length">
         {options.map((s) => (
           <button key={s} type="button" aria-pressed={s === seconds} onClick={() => { setSeconds(s); setFinished(false); if (timer.running) timer.start(s); }}
-            className={cn("min-h-11 min-w-14 flex-1 rounded-xl border text-sm font-semibold", s === seconds ? "border-lime bg-lime-dim" : "border-line text-muted hover:text-ink")}>
+            className={cn("min-h-11 rounded-xl border text-sm font-semibold", s === seconds ? "border-lime bg-lime-dim" : "border-line text-muted hover:text-ink")}>
             {s}s
           </button>
         ))}

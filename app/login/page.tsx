@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { AuthShell } from "@/components/auth-shell";
+import { ResetLinkCatcher } from "@/components/reset-link-catcher";
 import { Field, Input } from "@/components/ui/field";
 import { signIn } from "@/lib/actions/auth";
 
@@ -11,6 +12,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next } = await searchParams;
   return (
     <AuthShell title="Welcome back" description="This app is private. Log in with the account your admin set up for you.">
+      <ResetLinkCatcher />
       <ActionForm action={signIn} submitLabel="Log in">
         <input type="hidden" name="next" value={typeof next === "string" ? next : "/"} />
         <Field label="Email">

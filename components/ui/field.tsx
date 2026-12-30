@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import { cloneElement, isValidElement, useId, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 // 16px text stops iPhones from zooming in when a field is tapped.
@@ -29,12 +29,19 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
 export function Field({ label, hint, children, className }: {
   label: string; hint?: ReactNode; children: ReactNode; className?: string;
 }) {
+  const id = useId();
+  // The hint sits outside the label so screen readers read it as a description, not as the name.
+  const control = hint && isValidElement(children)
+    ? cloneElement(children as ReactElement<{ "aria-describedby"?: string }>, { "aria-describedby": id })
+    : children;
   return (
-    <label className={cn("block", className)}>
-      <span className="mb-1.5 block text-sm font-medium">{label}</span>
-      {children}
-      {hint && <span className="mt-1.5 block text-sm text-muted">{hint}</span>}
-    </label>
+    <div className={className}>
+      <label className="block">
+        <span className="mb-1.5 block text-sm font-medium">{label}</span>
+        {control}
+      </label>
+      {hint && <p id={id} className="mt-1.5 text-sm text-muted">{hint}</p>}
+    </div>
   );
 }
 

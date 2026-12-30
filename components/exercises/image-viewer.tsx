@@ -34,7 +34,7 @@ export function ImageViewer({ name, images, className }: { name: string; images:
             <button key={s.key} type="button" onClick={() => setIndex(i)} aria-pressed={s === step}
               className={cn("min-h-11 flex-1 rounded-xl border px-2 text-sm font-semibold transition-colors",
                 s === step ? "border-lime bg-lime-dim text-ink" : "border-line bg-surface text-muted hover:text-ink")}>
-              {i + 1}. {s.label}
+              <span className="max-[359px]:sr-only">{i + 1}.</span> {s.label}
             </button>
           ))}
         </div>

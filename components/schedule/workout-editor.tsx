@@ -48,7 +48,7 @@ export function WorkoutEditor({ workout, date: initialDate, assignedTo: initialA
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <Card className="grid gap-5 sm:grid-cols-2">
+      <Card className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field label="Date"><Input type="date" value={date} required onChange={(e) => setDate(e.target.value)} /></Field>
         <AssigneeSelect value={assignedTo} onChange={setAssignedTo} members={members} />
       </Card>

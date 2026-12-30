@@ -83,7 +83,7 @@ function InviteForm({ seats, onLink }: { seats: number; onLink: (link: Link) => 
       <h2 className="text-lg font-semibold">Invite a friend</h2>
       <p className="mt-1 text-sm text-muted">You get a private link to send them, for example on WhatsApp. No email is sent. {seats === 1 ? "1 place" : `${seats} places`} left.</p>
       <form onSubmit={submit} className="mt-5 space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Name"><Input name="name" required maxLength={40} autoComplete="off" /></Field>
           <Field label="Email"><Input name="email" type="email" required autoComplete="off" autoCapitalize="none" /></Field>
         </div>

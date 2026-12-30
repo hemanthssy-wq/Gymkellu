@@ -54,7 +54,7 @@ export default async function ProfilePage() {
           <Stat label="Total volume" value={mine.volumeKg ? formatVolume(mine.volumeKg, me.weightUnit) : "–"} />
         </Card>
         {sessions.length > 0 && (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Card><BarChart title="Workouts" bars={bars(() => 1, (n) => plural(n, "workout"))} /></Card>
             <Card><BarChart title="Volume" bars={bars((s) => s.total_volume_kg, (n) => `${Math.round(fromKg(n, me.weightUnit)).toLocaleString("en-GB")} ${me.weightUnit}`)} /></Card>
           </div>
@@ -71,7 +71,7 @@ export default async function ProfilePage() {
         <InstallHelp />
       </section>
 
-      <section className="mt-8 grid gap-3 sm:grid-cols-3">
+      <section className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {me.role === "admin" && <Button asChild variant="secondary"><Link href="/members"><Users aria-hidden /> Manage members</Link></Button>}
         <Button asChild variant="secondary"><Link href="/auth/set-password"><KeyRound aria-hidden /> Change password</Link></Button>
         <SignOutButton />

@@ -12,7 +12,7 @@ export function DayFields({ day, onChange, exercises }: { day: DayDraft; onChang
   const minutes = estimateMinutes(day.exercises);
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Category">
           <Select value={day.category} onChange={(e) => onChange(withCategory(day, e.target.value as WorkoutCategory))}>
             {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>)}

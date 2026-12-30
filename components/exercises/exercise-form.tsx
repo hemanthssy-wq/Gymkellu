@@ -57,7 +57,7 @@ export function ExerciseForm({ exercise, equipment }: { exercise?: Exercise; equ
   return (
     <form onSubmit={submit} className="space-y-5">
       <Field label="Name"><Input name="name" defaultValue={exercise?.name} required minLength={2} maxLength={80} /></Field>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field label="Muscle group">
           <Select name="muscle_group" defaultValue={exercise?.muscle_group ?? "chest"}>
             {MUSCLE_GROUPS.map((m) => <option key={m} value={m}>{MUSCLE_LABELS[m]}</option>)}

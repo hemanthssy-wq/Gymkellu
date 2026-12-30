@@ -23,7 +23,7 @@ export default async function PlansPage() {
           A plan fills several weeks of the schedule at once, for everyone or for one person.
         </EmptyState>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {plans.map((p) => (
             <li key={p.id}>
               <Card className="flex h-full items-start justify-between gap-3">

@@ -76,18 +76,20 @@ export async function getActiveSession(userId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("workout_sessions")
-    .select("id, title, scheduled_workout_id, exercises_total, session_exercises(id, target_sets, status), completed_sets(id)")
+    .select("id, title, scheduled_workout_id, exercises_total, session_exercises(target_sets, status, completed_sets(id))")
     .eq("user_id", userId)
     .eq("status", "in_progress")
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  const target = data.session_exercises.reduce((n, e) => n + (e.status === "skipped" ? 0 : e.target_sets), 0);
+  const planned = data.session_exercises.filter((e) => e.status !== "skipped");
+  const target = planned.reduce((n, e) => n + Math.max(e.target_sets, e.completed_sets.length), 0);
+  const done = planned.reduce((n, e) => n + e.completed_sets.length, 0);
   return {
     id: data.id,
     title: data.title,
     workoutId: data.scheduled_workout_id,
-    percent: target ? Math.min(100, Math.round((data.completed_sets.length / target) * 100)) : 0,
+    percent: target ? Math.round((done / target) * 100) : 0,
   };
 }
 

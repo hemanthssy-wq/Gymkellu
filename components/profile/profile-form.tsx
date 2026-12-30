@@ -29,7 +29,7 @@ export function ProfileForm({ name, unit, rest }: { name: string; unit: WeightUn
   return (
     <form onSubmit={submit} className="space-y-5">
       <Field label="Name"><Input value={form.display_name} required maxLength={40} autoComplete="name" onChange={(e) => setForm({ ...form, display_name: e.target.value })} /></Field>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field label="Weights in">
           <Select value={form.weight_unit} onChange={(e) => setForm({ ...form, weight_unit: e.target.value as WeightUnit })}>
             <option value="kg">Kilograms (kg)</option><option value="lb">Pounds (lb)</option>

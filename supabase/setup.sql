@@ -345,8 +345,9 @@ language plpgsql security definer set search_path = '' as $$
 begin
   if old.role = 'admin' and (tg_op = 'DELETE' or new.role <> 'admin') then
     perform 1 from public.groups where id = old.group_id for update;
-    -- not found = the whole group is being deleted; let that through.
-    if found and not exists (
+    -- Deleting the whole group, or the person's account in the Supabase
+    -- dashboard, is let through. After that, npm run setup makes a new admin.
+    if found and exists (select 1 from public.profiles where id = old.user_id) and not exists (
       select 1 from public.group_members
       where group_id = old.group_id and role = 'admin' and id <> old.id
     ) then

@@ -60,8 +60,8 @@ export default async function ExercisePage({ params, searchParams }: PageProps<"
         {me.role === "admin" && <Button asChild variant="secondary" size="sm"><Link href={`/exercises/${slug}/edit`}><Pencil aria-hidden /> Edit</Link></Button>}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
-        <div className="space-y-4 lg:sticky lg:top-10 lg:self-start">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-10">
+        <div className="space-y-4 md:sticky md:top-10 md:self-start">
           <ImageViewer key={exercise.id} name={exercise.name} images={exercise.exercise_images} />
         </div>
         <div>

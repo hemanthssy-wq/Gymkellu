@@ -59,7 +59,7 @@ export function PlanBuilder({ exercises, members, thisMonday }: {
     <form onSubmit={submit} className="space-y-8">
       <section>
         <h2 className="mb-3 font-semibold">Start from a template, or build your own below</h2>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {PLAN_TEMPLATES.map((t) => (
             <button key={t.id} type="button" className="rounded-card border border-line bg-surface p-4 text-left transition-colors hover:border-lime"
               onClick={() => { setDays(applyTemplate(t, exercises)); setName((n) => n || t.name); setOpen(null); }}>
@@ -70,7 +70,7 @@ export function PlanBuilder({ exercises, members, thisMonday }: {
         </div>
       </section>
 
-      <Card className="grid gap-5 sm:grid-cols-2">
+      <Card className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field label="Plan name"><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required placeholder="For example, Winter strength" /></Field>
         <AssigneeSelect value={assignedTo} onChange={setAssignedTo} members={members} />
         <Field label="First week">

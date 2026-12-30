@@ -47,7 +47,7 @@ export default async function DashboardPage() {
         </Link>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_1fr]">
         <Today workoutId={todays?.id} rest={todays?.category === "rest"} userId={me.id} today={me.today}
           activePercent={active && active.workoutId === todays?.id ? active.percent : null} next={next} />
 
@@ -76,7 +76,7 @@ export default async function DashboardPage() {
             Your friends&apos; workouts will show up here.
           </EmptyState>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {friends.map((f) => {
               const theirs = workoutsFor(f.id, schedule).get(me.today);
               const progress = weekProgress(f.id, schedule, monday);

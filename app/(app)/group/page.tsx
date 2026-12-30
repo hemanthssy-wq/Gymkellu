@@ -47,7 +47,7 @@ export default async function GroupPage() {
       <PageHeader title={me.groupName} description={plural(members.length, "member")}
         action={me.role === "admin" && <Button asChild variant="secondary"><Link href="/members"><Settings2 aria-hidden /> Members</Link></Button>} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <h2 className="font-semibold">The group&apos;s week</h2>
           <p className="display mt-4 text-5xl">{planned ? `${groupPercent}%` : "–"}</p>
@@ -77,7 +77,7 @@ export default async function GroupPage() {
 
       <section className="mt-8">
         <SectionTitle>Members</SectionTitle>
-        <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {people.map((p) => (
             <li key={p.id}>
               <Card className="flex h-full flex-col">
