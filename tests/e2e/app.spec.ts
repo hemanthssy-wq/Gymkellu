@@ -231,8 +231,14 @@ test("search, filters and favorites in the library", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Favorite Lat Pulldown" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("link", { name: /Lat Pulldown/ }).click();
   await expect(h1(page)).toHaveText("Lat Pulldown");
-  await page.getByRole("button", { name: "2. Movement" }).click();
-  await expect(page.getByRole("img", { name: "Lat Pulldown: movement position" })).toBeVisible();
+  const startPicture = page.getByRole("img", { name: "Lat Pulldown: start position" });
+  const movementPicture = page.getByRole("img", { name: "Lat Pulldown: movement position" });
+  await expect(startPicture).toBeVisible();
+  await page.getByRole("button", { name: "Play the Lat Pulldown movement" }).click();
+  await expect(movementPicture).toBeVisible();
+  await expect(startPicture).toBeVisible(); // It loops.
+  await page.getByRole("button", { name: "Pause the Lat Pulldown movement" }).click();
+  await expect(page.getByRole("button", { name: "Play the Lat Pulldown movement" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Edit" })).toHaveCount(0);
   await page.screenshot({ path: "test-results/screens/exercise.png", fullPage: true });
   await page.getByRole("button", { name: "45s" }).click();

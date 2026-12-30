@@ -6,7 +6,7 @@ A private workout planner and tracker for a group of three. It runs in the brows
 
 - A dashboard with today's workout, this week's progress and your streak.
 - A Monday to Sunday planner, with shared plans for everyone and personal plans for one person.
-- 84 exercises with start, movement and finish pictures. The admin can add, replace and delete pictures.
+- 84 exercises with pictures. Press play on an exercise to see its movement. The admin can add, replace and delete pictures.
 - A workout mode with sets, weights, reps, notes, skipping and a rest timer.
 - History, statistics, a group page and a friendly weekly leaderboard.
 
@@ -200,6 +200,7 @@ The link works once, for about an hour. If it expires, click **New sign-in link*
 - **Streak:** the number of planned workouts you finished in a row. Rest days don't break it.
 - **Privacy:** friends see which workouts you finished and their totals, such as time and number of sets. The weight and reps of each set and your notes are visible only to you.
 - **Bad signal at the gym:** sets you tick off are kept on your phone and sent when you're back online. Keep the workout open until it shows "Saved". You need a connection to start or finish a workout.
+- **See the movement:** tap the play button on an exercise's picture, in the library or during a workout. It loops through the start, movement and finish pictures until you tap again. Exercises with one picture, such as planks and most cardio, have no play button.
 - **Pictures:** open an exercise as the admin and press **Edit**. Photos are cropped and compressed to JPEG before upload.
 
 ### Forgotten passwords

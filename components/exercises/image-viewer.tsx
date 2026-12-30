@@ -1,41 +1,71 @@
 "use client";
 
-import { useState } from "react";
+import { Pause, Play } from "lucide-react";
+import { useEffect, useState } from "react";
 import { POSITION_LABELS } from "@/lib/constants";
 import { exerciseImageUrl } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import type { ExerciseImageRow } from "@/types";
 import { ExerciseImage } from "./exercise-image";
 
-/** The demonstration: one large picture with a button for each position. */
-export function ImageViewer({ name, images, className }: { name: string; images: ExerciseImageRow[]; className?: string }) {
-  const [index, setIndex] = useState(0);
-  const has = (position: string) => images.some((i) => i.position === position);
+/** How long each position stays on screen, including the short fade into it. */
+const FRAME_MS = 1000;
 
-  // Most lifts end where they began, so without a separate finish picture the
-  // start picture is shown again as the finish.
-  const start = images.find((i) => i.position === "start");
-  const steps = images.map((i) => ({ key: i.id, label: POSITION_LABELS[i.position], image: i }));
-  if (start && has("movement") && !has("finish")) {
-    const at = images.filter((i) => i.position !== "extra").length;
-    steps.splice(at, 0, { key: "finish", label: "Finish", image: start });
-  }
-  const step = steps[Math.min(index, steps.length - 1)];
+/** The demonstration: tap the picture to play the movement in a loop, tap again to pause. */
+export function ImageViewer({ name, images, className }: { name: string; images: ExerciseImageRow[]; className?: string }) {
+  const [playing, setPlaying] = useState(false);
+  const [frame, setFrame] = useState(0);
+
+  const positions = images.filter((i) => i.position !== "extra");
+  const extras = images.filter((i) => i.position === "extra");
+  // An exercise that only has extra pictures still gets a large one.
+  const frames = positions.length ? positions : extras.splice(0, 1);
+  const count = frames.length;
+  const canPlay = count > 1;
+
+  useEffect(() => {
+    if (!playing || count < 2) return;
+    const id = setInterval(() => setFrame((f) => (f + 1) % count), FRAME_MS);
+    return () => clearInterval(id);
+  }, [playing, count]);
+
+  const toggle = () => {
+    // Move at once, so the tap has a visible effect.
+    if (!playing) setFrame((f) => (f + 1) % count);
+    setPlaying(!playing);
+  };
+  const alt = (image: ExerciseImageRow) => `${name}: ${POSITION_LABELS[image.position].toLowerCase()} position`;
 
   return (
     <div className={className}>
-      <ExerciseImage
-        eager className="w-full rounded-card" src={step ? exerciseImageUrl(step.image.storage_path) : null}
-        alt={step ? `${name}: ${step.label.toLowerCase()} position` : name}
-      />
-      {steps.length > 1 && (
-        <div className="mt-3 flex gap-2" role="group" aria-label="Positions">
-          {steps.map((s, i) => (
-            <button key={s.key} type="button" onClick={() => setIndex(i)} aria-pressed={s === step}
-              className={cn("min-h-11 flex-1 rounded-xl border px-2 text-sm font-semibold transition-colors",
-                s === step ? "border-lime bg-lime-dim text-ink" : "border-line bg-surface text-muted hover:text-ink")}>
-              <span className="max-[359px]:sr-only">{i + 1}.</span> {s.label}
-            </button>
+      <div className="relative aspect-square overflow-hidden rounded-card">
+        {!count && <ExerciseImage eager className="w-full" src={null} alt={name} />}
+        {/* All pictures are loaded up front and stacked. The ones below stay solid, so a fade never shows the background. */}
+        {frames.map((image, i) => (
+          <div key={image.id} aria-hidden={i !== frame}
+            className={cn("absolute inset-0 transition-opacity duration-300 ease-in-out", i > frame && "opacity-0")}>
+            <ExerciseImage eager className="size-full" src={exerciseImageUrl(image.storage_path)} alt={alt(image)} />
+          </div>
+        ))}
+        {canPlay && (
+          <button type="button" onClick={toggle} aria-label={`${playing ? "Pause" : "Play"} the ${name} movement`}
+            className="group absolute inset-0 rounded-card focus-visible:-outline-offset-4">
+            {playing ? (
+              <span className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full bg-bg/70 text-ink">
+                <Pause className="size-5 fill-current" aria-hidden />
+              </span>
+            ) : (
+              <span className="absolute inset-0 m-auto grid size-18 place-items-center rounded-full bg-lime text-on-lime shadow-lg ring-4 ring-bg/25 transition-transform group-hover:scale-105 group-active:scale-95">
+                <Play className="ml-1 size-8 fill-current" aria-hidden />
+              </span>
+            )}
+          </button>
+        )}
+      </div>
+      {extras.length > 0 && (
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          {extras.map((image) => (
+            <ExerciseImage key={image.id} className="w-full rounded-xl" src={exerciseImageUrl(image.storage_path)} alt={`${name}: extra picture`} />
           ))}
         </div>
       )}
