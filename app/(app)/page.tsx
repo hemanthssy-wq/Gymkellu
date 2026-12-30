@@ -1,6 +1,7 @@
 import { ArrowRight, CircleCheck, Clock, Dumbbell, Flame, History, ListChecks, Moon } from "lucide-react";
 import Link from "next/link";
 import { Barbell } from "@/components/barbell";
+import { ShiftDay } from "@/components/schedule/shift-day";
 import { SessionList } from "@/components/session-list";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -125,6 +126,7 @@ async function Today({ workoutId, rest, userId, today, activePercent, next }: {
           <p className="mt-2 max-w-sm text-muted">
             {rest ? "Recovery is part of the plan. Sleep well and drink plenty of water." : "Nothing is scheduled for today. Enjoy the break."}
           </p>
+          {workoutId && <div className="mt-5"><ShiftDay workoutId={workoutId} /></div>}
         </div>
         {next && (
           <Link href={`/schedule/workouts/${next.id}`} className="mt-6 flex items-center justify-between gap-3 rounded-xl bg-raised p-4 hover:bg-line">
@@ -162,6 +164,7 @@ async function Today({ workoutId, rest, userId, today, activePercent, next }: {
           {!session && <StartWorkoutButton workoutId={workout.id} label="Start Today's Workout" className="w-full" />}
           {session && !done && <Button asChild size="lg" className="w-full"><Link href={`/workout/${session.id}`}>Continue workout</Link></Button>}
           {done && <Button asChild size="lg" variant="secondary" className="w-full"><Link href={`/history/${session.id}`}>See your summary</Link></Button>}
+          {!session && <div className="mt-3"><ShiftDay workoutId={workout.id} /></div>}
         </div>
       </div>
     </Card>

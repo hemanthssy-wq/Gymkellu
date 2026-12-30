@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { addDays } from "@/lib/dates";
 import { thumbnailUrl } from "@/lib/images";
+import { planWindow } from "@/lib/shift-plan";
 import { createClient } from "@/lib/supabase/server";
 import type { ScheduledWorkout, SessionSummary } from "@/types";
 
@@ -103,6 +104,21 @@ export async function getTotals() {
     }]),
   );
 }
+
+/** A planned workout, its plan, and everything scheduled around it. Null if it isn't part of a plan. */
+export const getShiftData = cache(async (workoutId: string) => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("scheduled_workouts").select("workout_plans(id, name, start_date, weeks)").eq("id", workoutId).maybeSingle();
+  if (error) throw error;
+  const plan = data?.workout_plans;
+  if (!plan) return null;
+  const { from, to } = planWindow(plan);
+  const schedule = await getSchedule(from, to);
+  const workout = schedule.find((w) => w.id === workoutId);
+  return workout ? { plan, workout, schedule } : null;
+});
+export type ShiftData = NonNullable<Awaited<ReturnType<typeof getShiftData>>>;
 
 const GUIDE_FIELDS = `slug, name, muscle_group, equipment, starting_position, instructions, breathing, common_mistakes,
   exercise_images(id, storage_path, position, sort_order, alt_text)` as const;
