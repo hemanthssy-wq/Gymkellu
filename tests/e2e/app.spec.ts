@@ -385,3 +385,43 @@ for (const [device, width, height] of [["small-phone", 320, 568], ["ipad", 820, 
     await shot(page, `exercise-${device}`);
   });
 }
+
+test("push, pull, legs ends with any cardio the member picks", async ({ page }) => {
+  await logIn(page, "admin");
+  const asha = must(await service.from("profiles").select("id").eq("display_name", PEOPLE.admin.name).single()).id;
+  await page.goto("/schedule/plans/new");
+  await page.getByRole("button", { name: /^Push, pull, legs/ }).click();
+  await shot(page, "ppl-week");
+  await page.getByLabel(/^For/).selectOption(asha);
+  await page.getByLabel("First week").selectOption({ index: 1 });
+  await page.getByLabel("Repeat for").selectOption("1");
+  await page.getByRole("button", { name: "Add to schedule" }).click();
+  await expect(page.getByText("7 days added to the schedule")).toBeVisible();
+
+  const plan = must(await service.from("workout_plans").select("scheduled_workouts(id, scheduled_date)").eq("name", "Push, pull, legs").single());
+  const monday = plan.scheduled_workouts.toSorted((a, b) => a.scheduled_date.localeCompare(b.scheduled_date))[0];
+  await page.goto(`/schedule/workouts/${monday.id}`);
+  await expect(page.getByText("or any other cardio you like")).toBeVisible();
+  await page.getByRole("button", { name: "Start this workout early" }).click();
+  await page.getByRole("button", { name: "All exercises" }).click();
+  await page.getByRole("listitem").getByRole("button").last().click();
+  await expect(page.getByLabel("Set 1 minutes")).toHaveValue("20");
+  await page.getByLabel("Which cardio did you do?").selectOption({ label: "Rowing Machine" });
+  await expect(page.getByRole("heading", { name: "Rowing Machine" })).toBeVisible();
+  await page.getByLabel("Set 1 minutes").fill("22");
+  await page.getByRole("button", { name: "Set 1 done" }).click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  await page.waitForTimeout(400);
+  await shot(page, "cardio");
+  await fitsScreen(page);
+
+  await page.reload();
+  await expect(page.getByLabel("Which cardio did you do?")).toHaveValue(/.+/);
+  await expect(page.getByRole("heading", { name: "Rowing Machine" })).toBeVisible();
+  await page.getByRole("button", { name: "Finish workout" }).click();
+  await page.getByRole("button", { name: "Save workout" }).click();
+  await expect(page.getByText("Workout done")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Rowing Machine" })).toBeVisible();
+  await expect(page.getByText("22 min")).toBeVisible();
+  await shot(page, "cardio-summary");
+});

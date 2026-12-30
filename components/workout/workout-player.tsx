@@ -16,19 +16,19 @@ import { useWakeLock } from "@/hooks/use-wake-lock";
 import { readUnsent, useWorkoutSync, type SyncState } from "@/hooks/use-workout-sync";
 import { deleteSession, finishWorkout } from "@/lib/actions/sessions";
 import { MUSCLE_LABELS, REST_OPTIONS } from "@/lib/constants";
-import type { SessionDetails, SetHistory } from "@/lib/data/workouts";
+import type { CardioChoice, SessionDetails, SetHistory } from "@/lib/data/workouts";
 import { relativeDay } from "@/lib/dates";
 import { friendlyError } from "@/lib/errors";
 import { formatSet, formatTarget } from "@/lib/format-set";
 import { sortImages } from "@/lib/images";
 import { cn, formatClock, plural } from "@/lib/utils";
-import { applyUnsent, initialExercises, isFinished, playerProgress, toChange, usesMinutes, type PlayerExercise, type SetRow } from "@/lib/workout-player";
+import { applyUnsent, initialExercises, isCardioBlock, isFinished, playerProgress, toChange, usesMinutes, withChoice, type PlayerExercise, type SetRow } from "@/lib/workout-player";
 import type { WeightUnit } from "@/types";
 import { SetTable } from "./set-table";
 import { TimerBar, type TimerHandle } from "./timer-bar";
 
-export function WorkoutPlayer({ session, history, unit, today, startAt }: {
-  session: SessionDetails; history: SetHistory; unit: WeightUnit; today: string; startAt: number | null;
+export function WorkoutPlayer({ session, history, cardioChoices, unit, today, startAt }: {
+  session: SessionDetails; history: SetHistory; cardioChoices: CardioChoice[]; unit: WeightUnit; today: string; startAt: number | null;
 }) {
   const router = useRouter();
   const details = session.session_exercises;
@@ -48,7 +48,8 @@ export function WorkoutPlayer({ session, history, unit, today, startAt }: {
   }, [session.id, details, unit]);
 
   const current = exercises[index];
-  const e = details[index];
+  const e = withChoice(details[index], current.exerciseId, cardioChoices);
+  const isCardio = isCardioBlock(e.exercises.muscle_group, e.target_duration_seconds);
   const progress = useMemo(() => playerProgress(exercises), [exercises]);
   const last = history.find((h) => h.exerciseId === e.exercise_id);
   const rest = restOverride[e.id] ?? e.rest_seconds;
@@ -69,6 +70,11 @@ export function WorkoutPlayer({ session, history, unit, today, startAt }: {
   const setSkipped = (skipped: boolean) => {
     patch((x) => ({ ...x, skipped }));
     save({ type: "status", exerciseId: e.id, status: skipped ? "skipped" : "pending" });
+  };
+
+  const chooseCardio = (choiceId: string) => {
+    patch((x) => ({ ...x, exerciseId: choiceId }));
+    save({ type: "exercise", exerciseId: e.id, choiceId });
   };
 
   const completeSet = (row: number) => {
@@ -118,7 +124,7 @@ export function WorkoutPlayer({ session, history, unit, today, startAt }: {
       <div ref={top} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <main className="mx-auto grid max-w-5xl gap-6 p-4 pb-8 lg:grid-cols-2 lg:gap-10 lg:p-8">
           <div>
-            <ImageViewer key={e.id} name={e.exercises.name} images={sortImages(e.exercises.exercise_images)} className="mx-auto max-w-sm lg:max-w-none" />
+            <ImageViewer key={`${e.id}-${e.exercise_id}`} name={e.exercises.name} images={sortImages(e.exercises.exercise_images)} className="mx-auto max-w-sm lg:max-w-none" />
           </div>
           <div>
             <p className="text-sm text-muted">Exercise {index + 1} of {exercises.length}</p>
@@ -128,6 +134,14 @@ export function WorkoutPlayer({ session, history, unit, today, startAt }: {
               <Badge>{MUSCLE_LABELS[e.exercises.muscle_group]}</Badge>
               <Badge>{e.exercises.equipment}</Badge>
             </div>
+            {isCardio && (
+              <Field label="Which cardio did you do?" hint="Not in the list? Write it in the note below." className="mt-4">
+                <Select value={e.exercise_id} onChange={(event) => chooseCardio(event.target.value)}>
+                  {!cardioChoices.some((c) => c.id === e.exercise_id) && <option value={e.exercise_id}>{e.exercises.name}</option>}
+                  {cardioChoices.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </Select>
+              </Field>
+            )}
             <div className="mt-4 grid grid-cols-2 gap-2">
               <Button variant="secondary" onClick={() => setPanel("guide")}><BookOpen aria-hidden /> How to do it</Button>
               <Select aria-label="Rest between sets" className="h-11 text-sm font-semibold" value={rest} onChange={(event) => setRestOverride((r) => ({ ...r, [e.id]: Number(event.target.value) }))}>
@@ -183,7 +197,7 @@ export function WorkoutPlayer({ session, history, unit, today, startAt }: {
                 <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold", isFinished(x) && !x.skipped ? "bg-lime text-on-lime" : "bg-raised text-muted ring-1 ring-line ring-inset")}>
                   {isFinished(x) && !x.skipped ? <Check className="size-4" strokeWidth={3} aria-label="Done" /> : i + 1}
                 </span>
-                <span className={cn("min-w-0 flex-1 truncate font-semibold", x.skipped && "text-muted line-through")}>{details[i].exercises.name}</span>
+                <span className={cn("min-w-0 flex-1 truncate font-semibold", x.skipped && "text-muted line-through")}>{withChoice(details[i], x.exerciseId, cardioChoices).exercises.name}</span>
                 <span className="text-sm text-muted">{x.skipped ? "Skipped" : `${x.rows.filter((r) => r.done).length}/${x.rows.length}`}</span>
               </button>
             </li>

@@ -1,16 +1,25 @@
 // The rules behind the workout screen, kept apart from how it looks.
-import type { SessionDetails, SessionExercise, SetHistory } from "@/lib/data/workouts";
+import type { CardioChoice, SessionDetails, SessionExercise, SetHistory } from "@/lib/data/workouts";
 import type { SyncChange } from "@/hooks/use-workout-sync";
-import type { WeightUnit } from "@/types";
+import type { MuscleGroup, WeightUnit } from "@/types";
 import { fromKg, toKg } from "./units";
 
 /** What is typed in one row. Everything is text until the set is ticked off. */
 export type SetRow = { weight: string; amount: string; done: boolean };
-export type PlayerExercise = { id: string; skipped: boolean; rows: SetRow[]; note: string };
+export type PlayerExercise = { id: string; exerciseId: string; skipped: boolean; rows: SetRow[]; note: string };
 
 /** Long efforts are typed in minutes, short ones in seconds. */
 export const usesMinutes = (e: Pick<SessionExercise, "target_duration_seconds">) => (e.target_duration_seconds ?? 0) >= 300;
 export const isTimed = (e: Pick<SessionExercise, "target_duration_seconds">) => e.target_duration_seconds !== null;
+
+/** A longer block of cardio, where the member may do another kind than the plan suggests. */
+export const isCardioBlock = (muscleGroup: MuscleGroup, seconds: number | null) => muscleGroup === "cardio" && (seconds ?? 0) >= 300;
+
+/** The planned exercise, or the cardio the member picked instead. */
+export function withChoice(e: SessionExercise, exerciseId: string, choices: CardioChoice[]): SessionExercise {
+  const choice = exerciseId === e.exercise_id ? undefined : choices.find((c) => c.id === exerciseId);
+  return choice ? { ...e, exercise_id: choice.id, exercises: choice } : e;
+}
 
 const round = (n: number) => String(Math.round(n * 100) / 100);
 const showSeconds = (e: SessionExercise, s: number) => (usesMinutes(e) ? round(s / 60) : String(s));
@@ -62,6 +71,7 @@ export function toChange(e: SessionExercise, row: SetRow, setNumber: number, uni
 export function initialExercises(session: SessionDetails, history: SetHistory, unit: WeightUnit): PlayerExercise[] {
   return session.session_exercises.map((e) => ({
     id: e.id,
+    exerciseId: e.exercise_id,
     skipped: e.status === "skipped",
     rows: initialRows(e, history.find((h) => h.exerciseId === e.exercise_id), unit),
     note: session.workout_notes.find((n) => n.session_exercise_id === e.id)?.body ?? "",
@@ -74,6 +84,7 @@ export function applyUnsent(exercises: PlayerExercise[], details: SessionExercis
     const e = details[index];
     return changes.filter((c) => c.exerciseId === exercise.id).reduce<PlayerExercise>((result, c) => {
       if (c.type === "status") return { ...result, skipped: c.status === "skipped" };
+      if (c.type === "exercise") return { ...result, exerciseId: c.choiceId };
       if (c.type === "note") return { ...result, note: c.body };
       const rows = [...result.rows];
       const previous = rows[c.setNumber - 1] ?? { weight: "", amount: "", done: false };
