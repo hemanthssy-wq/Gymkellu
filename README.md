@@ -196,6 +196,8 @@ The link works once, for about an hour. If it expires, click **New sign-in link*
 ## Using the app
 
 - **Make a plan:** Schedule, then **New plan**. Pick everyone or one person, start from a template or from scratch, and choose how many weeks to add. The push, pull, legs template ends each training day with 20 minutes of cardio, and everyone picks the kind they did during the workout. Cardio exercises you add to the library show up in that list too.
+- **Change a day:** open a planned day, or look at today's card on the home page, and press **Change this day**. Pick what the day should be, for example Push. The days after it follow in the plan's order, up to the end of the plan. Members change their own schedule only. The admin can do it for everyone or for one person. Someone who changed their own days has a personal plan from then on, and the admin can delete it under **Plans** to put them back on the shared one. Past days and workouts someone has started stay as they are.
+  If you set up the database before this button existed, run `supabase/migrations/20261230000600_members_plan_own_days.sql` once in Supabase's SQL Editor. Without it, only the admin can use the button.
 - **Personal and shared on the same day:** the personal workout replaces the shared one for that person.
 - **Streak:** the number of planned workouts you finished in a row. Rest days don't break it.
 - **Privacy:** friends see which workouts you finished and their totals, such as time and number of sets. The weight and reps of each set and your notes are visible only to you.

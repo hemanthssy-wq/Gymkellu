@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExerciseImage } from "@/components/exercises/exercise-image";
 import { DeleteWorkoutButton } from "@/components/schedule/delete-buttons";
+import { ShiftDay } from "@/components/schedule/shift-day";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Badge, EmptyState } from "@/components/ui/misc";
@@ -56,6 +57,7 @@ export default async function WorkoutPage({ params }: PageProps<"/schedule/worko
             : <StartWorkoutButton workoutId={workout.id} className="w-full"
                 label={workout.scheduled_date === me.today ? "Start Today's Workout" : workout.scheduled_date < me.today ? "Catch up on this workout" : "Start this workout early"} />
         )}
+        <ShiftDay workoutId={id} redirectToSchedule />
         {me.role === "admin" && (
           <div className="grid grid-cols-2 gap-3">
             <Button asChild variant="secondary"><Link href={`/schedule/workouts/${id}/edit`}><Pencil aria-hidden /> Edit or move</Link></Button>

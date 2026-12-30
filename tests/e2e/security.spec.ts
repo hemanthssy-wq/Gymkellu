@@ -65,6 +65,33 @@ test("members can't change plans, the schedule or the library", async () => {
   expect(must(await member.from("exercise_images").delete().not("id", "is", null).select())).toEqual([]);
 });
 
+test("members can plan their own days, and nobody else's", async () => {
+  const group = must(await member.from("groups").select("id").single()).id;
+  const plan = (to: string | null) => member.rpc("create_weekly_plan", {
+    p_name: "Mine", p_assigned_to: to as string, p_start_date: "2027-01-04", p_weeks: 1, p_today: "2027-01-04",
+    p_days: [{ day: 0, category: "push", title: "Push Day", exercises: exercises() }] });
+  must(await plan(ids.member));
+  for (const other of [null, ids.third, ids.admin]) expect((await plan(other)).error?.code).toBe("42501");
+  const own = must(await member.from("scheduled_workouts").select("id, workout_exercises(id)").eq("assigned_to", ids.member).single());
+  expect(own.workout_exercises).toHaveLength(1);
+
+  const theirs = must(await save(admin, "2027-01-05", ids.third));
+  const shared = must(await save(admin, "2027-01-06"));
+  for (const id of [theirs, shared]) {
+    expect(must(await member.from("scheduled_workouts").update({ title: "Hacked" }).eq("id", id).select())).toEqual([]);
+    expect(must(await member.from("scheduled_workouts").delete().eq("id", id).select())).toEqual([]);
+    expect(must(await member.from("workout_exercises").delete().eq("scheduled_workout_id", id).select())).toEqual([]);
+    expect((await member.from("workout_exercises").insert({ scheduled_workout_id: id, ...exercises()[0] })).error?.code).toBe("42501");
+  }
+  // Their own workout can't be handed to somebody else or to everyone.
+  for (const to of [null, ids.third]) {
+    expect((await member.from("scheduled_workouts").update({ assigned_to: to }).eq("id", own.id)).error?.code).toBe("42501");
+    expect((await member.from("workout_plans").insert({ group_id: group, name: "x", start_date: "2027-01-04", assigned_to: to })).error?.code).toBe("42501");
+  }
+  expect((await outsider.from("workout_plans").insert({ group_id: group, name: "x", start_date: "2027-01-04", assigned_to: ids.outsider })).error?.code).toBe("42501");
+  await service.from("scheduled_workouts").delete().in("id", [own.id, theirs, shared]);
+});
+
 test("only admins can upload or delete exercise pictures, and only JPEGs", async () => {
   const jpeg = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], { type: "image/jpeg" });
   const png = new Blob(["x"], { type: "image/png" });
