@@ -35,7 +35,8 @@ export function Dialog({ open, onOpenChange, title, description, children, class
               <X className="size-5" />
             </Radix.Close>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(1.25rem+var(--safe-bottom))]">{children}</div>
+          {/* flex-auto, not flex-1: on wide windows Safari shrinks a flex-1 body to almost nothing and hides the content. */}
+          <div className="min-h-0 flex-auto overflow-y-auto overscroll-contain px-5 pb-[calc(1.25rem+var(--safe-bottom))]">{children}</div>
         </Radix.Content>
       </Radix.Portal>
     </Radix.Root>
